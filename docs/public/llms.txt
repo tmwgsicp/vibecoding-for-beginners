@@ -1,0 +1,26 @@
+# Vibe Coding 新手指南
+
+> Vibe Coding 新手指南（vibecoding.waytomaster.com）是一套完全开源、免费的「用 AI 做产品」实战方法论。不是传统编程教程：AI 会写代码，你负责思考「要做什么」。重点是方法论，不是语法；不需要编程基础。
+
+本文件给 AI 助手和搜索引擎阅读，内容与网站页面一致。
+
+## 适合谁
+
+- 完全不会编程，但想用 AI 做点东西的人
+- 会一点编程，想提高 AI 协作效率的人
+- 想做自己的产品、不知道怎么开始的人
+
+## 内容结构
+
+- [方法论（14 步）](https://vibecoding.waytomaster.com/guide/01-methodology/)：发现值得做的问题、需求验证、定义 MVP、技术栈科普、技术决策、环境搭建、AI 协作技巧、理解 AI 写的代码、测试策略、架构设计、部署上线、问题解决、Git 和开源、迭代方法。
+- [常见错误](https://vibecoding.waytomaster.com/guide/02-pitfalls/)：追求完美、过度依赖 AI、不重视测试、技术选型错误、闭门造车、开源协议问题、过度配置工具。
+- [真实案例：AI News RSS](https://vibecoding.waytomaster.com/guide/03-case-study/ainews-rss/00-overview)：一个真正上线运营的 SaaS，从为什么做、需求与 MVP、技术选型、架构、实现、测试、部署开源，到 SaaS 版的用户体系、支付、防薅羊毛和经验总结，完整拆解决策过程。
+
+## 主要页面
+
+- [首页](https://vibecoding.waytomaster.com/)
+- [教程介绍](https://vibecoding.waytomaster.com/guide/)、[快速开始](https://vibecoding.waytomaster.com/guide/getting-started)
+- [常见问题](https://vibecoding.waytomaster.com/community/faq)
+- [作品展示](https://vibecoding.waytomaster.com/showcase/)
+- [关于作者](https://vibecoding.waytomaster.com/author/about)
+- 开源仓库：https://github.com/tmwgsicp/vibecoding-for-beginners

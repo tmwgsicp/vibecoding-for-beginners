@@ -30,6 +30,13 @@ export default defineConfig({
       src: 'https://static.cloudflareinsights.com/beacon.min.js',
       'data-cf-beacon': '{"token": "44903e83c2b54c999bbec61c1a007966"}'
     }],
+    // 访问统计（全产品共用的 Umami，后台 stats.waytomaster.com）。data-domains 限定只统计正式域名，本地预览不上报。
+    ['script', {
+      defer: true,
+      src: 'https://stats.waytomaster.com/s.js',
+      'data-website-id': '3edd70c6-e6dc-4db8-98de-c89b71bab2ee',
+      'data-domains': 'vibecoding.waytomaster.com'
+    }],
   ],
   
   // 主题配置
@@ -244,6 +251,6 @@ export default defineConfig({
   
   // 站点地图
   sitemap: {
-    hostname: 'https://github.com/tmwgsicp/vibecoding-for-beginners'
+    hostname: 'https://vibecoding.waytomaster.com'
   }
 })
