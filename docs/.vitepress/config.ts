@@ -1,9 +1,46 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const SITE = 'https://vibecoding.waytomaster.com'
+const SITE_NAME = 'Vibe Coding 新手指南'
+const SITE_DESC = '不会编程也能用 AI 做出能上线、能收费的完整产品：14 章方法论、7 个常见坑、一个真实 SaaS 从 0 到上线的完整拆解。完全开源免费。'
+
+/** 页面地址(和 sitemap 一致, 带 .html) */
+function pageUrl(relativePath: string): string {
+  const path = relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html')
+  return `${SITE}/${path}`
+}
+
+/** 没写 description 的页面取正文第一段当摘要(搜索结果和分享卡片用), 不用全站同一句 */
+function firstParagraph(file: string): string {
+  let src: string
+  try {
+    src = readFileSync(file, 'utf-8')
+  } catch {
+    return ''
+  }
+  src = src.replace(/\r/g, '').replace(/^---[\s\S]*?\n---\n/, '').replace(/```[\s\S]*?```/g, '').replace(/<!--[\s\S]*?-->/g, '')
+  for (const block of src.split(/\n\s*\n/)) {
+    const lines = block.split('\n').map((l) => l.trim()).filter((l) => l && !/^(#|<|:::|!\[|\||---|\*\*\*|- \[)/.test(l))
+    const text = lines
+      .join(' ')
+      .replace(/^>\s*/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    // 「2026 年 10 月更新: …」这类改版说明不当摘要
+    if (/^\d{4} 年.{0,8}更新/.test(text)) continue
+    if (text.length >= 20) return text.length > 120 ? text.slice(0, 118) + '…' : text
+  }
+  return ''
+}
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'Vibe Coding 新手指南',
-  description: 'AI编程从入门到完整产品 | 完全开源',
+  title: SITE_NAME,
+  description: SITE_DESC,
   
   lang: 'zh-CN',
   
@@ -14,17 +51,58 @@ export default defineConfig({
   lastUpdated: false,
 
   // 内部写作计划不作为公开页面发布
-  srcExclude: ['**/_*.md'],
+  // 目录 README 是给 GitHub 浏览用的, 和同目录 index.md 重复, 不进网站
+  srcExclude: ['**/_*.md', '**/README.md'],
+
+  transformPageData(pageData, { siteConfig }) {
+    if (!pageData.frontmatter.description && pageData.relativePath !== 'index.md') {
+      const d = firstParagraph(join(siteConfig.srcDir, pageData.relativePath))
+      if (d) pageData.description = d
+    }
+  },
+
+  // 每页的规范地址、分享卡片和结构化数据
+  transformHead({ pageData, title, description }) {
+    if (pageData.isNotFound) return []
+    const url = pageUrl(pageData.relativePath)
+    const isHome = pageData.relativePath === 'index.md'
+    const ld = isHome
+      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/`, description: SITE_DESC, inLanguage: 'zh-CN' }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: pageData.title || title,
+          description,
+          url,
+          inLanguage: 'zh-CN',
+          isAccessibleForFree: true,
+          author: { '@type': 'Person', name: 'tmwgsicp', url: 'https://github.com/tmwgsicp' },
+          isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
+        }
+    const head: HeadConfig[] = [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: url }],
+      ['script', { type: 'application/ld+json' }, JSON.stringify(ld)],
+    ]
+    return head
+  },
   
   // 网站图标和元信息
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['link', { rel: 'icon', href: '/favicon.ico', sizes: '48x48' }],
+    ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     ['meta', { name: 'theme-color', content: '#5f67ee' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'Vibe Coding 新手指南 - AI编程实战' }],
-    ['meta', { property: 'og:description', content: '用AI做出完整产品的方法论' }],
-    ['meta', { property: 'og:image', content: '/og-image.png' }],
+    ['meta', { property: 'og:site_name', content: SITE_NAME }],
+    ['meta', { property: 'og:locale', content: 'zh_CN' }],
+    ['meta', { property: 'og:image', content: `${SITE}/og-image.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${SITE}/og-image.png` }],
     ['script', { 
       defer: true, 
       src: 'https://static.cloudflareinsights.com/beacon.min.js',
@@ -70,10 +148,10 @@ export default defineConfig({
           ]
         },
         {
-          text: '方法论 (40% - 核心)',
+          text: '方法论',
           collapsed: false,
           items: [
-            { text: '📖 方法论介绍', link: '/guide/01-methodology/' },
+            { text: '方法论介绍', link: '/guide/01-methodology/' },
             { text: '发现值得做的问题', link: '/guide/01-methodology/01-finding-problems' },
             { text: '需求验证', link: '/guide/01-methodology/02-validating-needs' },
             { text: '定义MVP', link: '/guide/01-methodology/03-defining-mvp' },
@@ -91,10 +169,10 @@ export default defineConfig({
           ]
         },
         {
-          text: '常见错误 (10%)',
+          text: '常见错误',
           collapsed: true,
           items: [
-            { text: '📖 常见错误介绍', link: '/guide/02-pitfalls/' },
+            { text: '常见错误介绍', link: '/guide/02-pitfalls/' },
             { text: '追求完美', link: '/guide/02-pitfalls/01-perfectionism' },
             { text: '过度依赖AI', link: '/guide/02-pitfalls/02-over-relying-on-ai' },
             { text: '不重视测试', link: '/guide/02-pitfalls/03-ignoring-tests' },
@@ -105,10 +183,10 @@ export default defineConfig({
           ]
         },
         {
-          text: '真实案例 (35%)',
+          text: '真实案例',
           collapsed: true,
           items: [
-            { text: '📖 案例介绍', link: '/guide/03-case-study/' },
+            { text: '案例介绍', link: '/guide/03-case-study/' },
             { 
               text: 'AI News RSS 项目',
               link: '/guide/03-case-study/ainews-rss/00-overview',
@@ -129,13 +207,6 @@ export default defineConfig({
                 { text: '经验总结', link: '/guide/03-case-study/ainews-rss/13-lessons-learned' }
               ]
             }
-          ]
-        },
-        {
-          text: '动手实践 (规划中)',
-          collapsed: true,
-          items: [
-            { text: '📖 实践介绍', link: '/guide/04-practice/' }
           ]
         }
       ],
@@ -251,6 +322,8 @@ export default defineConfig({
   
   // 站点地图
   sitemap: {
-    hostname: 'https://vibecoding.waytomaster.com'
+    hostname: SITE,
+    // 投稿模板和还没内容的「动手实践」不提交收录
+    transformItems: (items) => items.filter((i) => !/showcase\/TEMPLATE|guide\/04-practice/.test(i.url))
   }
 })
