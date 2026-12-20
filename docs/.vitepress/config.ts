@@ -208,6 +208,12 @@ export default defineConfig({
               ]
             }
           ]
+        },
+        {
+          text: '工具和技巧',
+          items: [
+            { text: '用一张参考图验证图像交付', link: '/guide/05-tools/reference-image-prototype' }
+          ]
         }
       ],
       
